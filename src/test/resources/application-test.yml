@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:payment_gateway_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+
+payment:
+  stripe:
+    api-key: sk_test_mock
+    webhook-secret: whsec_test_secret_123
+    success-url: http://localhost:3000/success
+    cancel-url: http://localhost:3000/cancel
+    webhook-tolerance-seconds: 300
+  razorpay:
+    key-id: rzp_test_mock
+    key-secret: rzp_key_secret_123
+    webhook-secret: rzp_wh_secret_123
