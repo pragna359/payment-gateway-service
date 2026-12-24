@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Gateway Service — Live Demo Console</title>
+    <style>
+        :root {
+            --bg: #0b1020;
+            --surface: #121933;
+            --surface-2: #192244;
+            --border: #263159;
+            --text: #e8ecf8;
+            --muted: #9aa5c9;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #38bdf8;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1.25rem 2rem;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+        header h1 { margin: 0; font-size: 1.25rem; }
+        header p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.875rem; }
+        .header-links { display: flex; gap: 0.75rem; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.55rem 0.95rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover { border-color: var(--primary); }
+        .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.78rem; }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            display: grid;
+            gap: 1.5rem;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+        .card h2 {
+            margin: 0 0 1rem;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 0.25rem;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            margin-bottom: 0.85rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+        .badge-CREATED { background: rgba(56, 189, 248, 0.15); color: var(--info); }
+        .badge-PENDING { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .badge-PAID, .badge-PROCESSED { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .badge-FAILED { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+        .badge-IGNORED, .badge-RECEIVED { background: rgba(154, 165, 201, 0.15); color: var(--muted); }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td {
+            text-align: left;
+            padding: 0.65rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+        .toast {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .toast.show { display: block; }
+        .toast.error { border-color: var(--danger); color: #fecaca; }
+        .toast.ok { border-color: var(--success); color: #a7f3d0; }
+        pre {
+            margin: 0.4rem 0 0;
+            padding: 0.6rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 0.75rem;
+            max-width: 520px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>Payment Gateway Service</h1>
+        <p>Dual-Provider Backend: Stripe Checkout (International) &bull; Razorpay Orders (Domestic INR)</p>
+    </div>
+    <div class="header-links">
+        <a class="btn" href="/swagger-ui.html" target="_blank" rel="noopener">Swagger UI (OpenAPI)</a>
+        <button class="btn" onclick="refreshAll()">Refresh Data</button>
+    </div>
+</header>
+
+<main>
+    <div id="toast" class="toast"></div>
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>1. Create Order</h2>
+            <form id="orderForm" onsubmit="createOrder(event)">
+                <label for="merchantRef">Merchant Reference</label>
+                <input id="merchantRef" required />
+
+                <label for="customerEmail">Customer Email</label>
+                <input id="customerEmail" type="email" value="customer@example.com" required />
+
+                <div class="row">
+                    <div>
+                        <label for="amountMinor">Amount (minor units)</label>
+                        <input id="amountMinor" type="number" min="1" value="4999" required />
+                    </div>
+                    <div>
+                        <label for="currency">Currency</label>
+                        <select id="currency">
+                            <option value="USD">USD (Stripe)</option>
+                            <option value="EUR">EUR (Stripe)</option>
+                            <option value="INR">INR (Razorpay)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label for="description">Description</label>
+                <input id="description" value="Pro Plan Subscription" />
+
+                <button class="btn btn-primary" type="submit">Create Order (CREATED)</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>2. Verify Razorpay Callback</h2>
+            <form id="rzpVerifyForm" onsubmit="verifyRazorpay(event)">
+                <label for="rzpOrderId">Razorpay Order ID</label>
+                <input id="rzpOrderId" placeholder="order_..." required />
+
+                <label for="rzpPaymentId">Razorpay Payment ID</label>
+                <input id="rzpPaymentId" placeholder="pay_..." required />
+
+                <label for="rzpSignature">Razorpay Signature (HMAC-SHA256)</label>
+                <input id="rzpSignature" placeholder="hex signature" required />
+
+                <button class="btn btn-primary" type="submit">Verify Callback Signature</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="card">
+        <h2>
+            <span>3. Orders &amp; Payment Lifecycle</span>
+            <select id="statusFilter" onchange="loadOrders()" style="width: auto; margin: 0;">
+                <option value="">All Statuses</option>
+                <option value="CREATED">CREATED</option>
+                <option value="PENDING">PENDING</option>
+                <option value="PAID">PAID</option>
+                <option value="FAILED">FAILED</option>
+            </select>
+        </h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Merchant Ref / Order ID</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="ordersBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>4. Webhook Audit Log (Idempotent Events)</h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Provider / Event ID</th>
+                    <th>Type</th>
+                    <th>Signature</th>
+                    <th>Status</th>
+                    <th>Payload</th>
+                </tr>
+                </thead>
+                <tbody id="webhooksBody"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+    function showToast(message, isError = false) {
+        const el = document.getElementById("toast");
+        el.textContent = message;
+        el.className = "toast show " + (isError ? "error" : "ok");
+        setTimeout(() => el.classList.remove("show"), 5000);
+    }
+
+    function resetMerchantRef() {
+        document.getElementById("merchantRef").value = "ORD-" + Date.now();
+    }
+
+    async function apiFetch(url, options = {}) {
+        const res = await fetch(url, {
+            headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+            ...options
+        });
+        const text = await res.text();
+        const data = text ? JSON.parse(text) : {};
+        if (!res.ok) {
+            throw new Error(data.detail || data.message || ("HTTP " + res.status));
+        }
+        return data;
+    }
+
+    async function createOrder(e) {
+        e.preventDefault();
+        try {
+            const payload = {
+                merchantRef: document.getElementById("merchantRef").value.trim(),
+                customerEmail: document.getElementById("customerEmail").value.trim(),
+                amountMinor: Number(document.getElementById("amountMinor").value),
+                currency: document.getElementById("currency").value,
+                description: document.getElementById("description").value.trim()
+            };
+            const order = await apiFetch("/api/v1/orders", {
+                method: "POST",
+                body: JSON.stringify(payload)
+            });
+            showToast("Order created: " + order.merchantRef + " (" + order.status + ")");
+            resetMerchantRef();
+            await loadOrders();
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    }
+
+    async function initiateCheckout(orderId) {
+        try {
+            const payment = await apiFetch("/api/v1/payments/checkout", {
+                method: "POST",
+                body: JSON.stringify({ orderId })
+            });
+            if (payment.checkoutUrl) {
+                showToast("Stripe Checkout ready! Opening checkout URL...");
+                window.open(payment.checkoutUrl, "_blank", "noopener");
+            } else {
+                showToast("Razorpay Order created: " + payment.providerOrderId);
+                document.getElementById("rzpOrderId").value = payment.providerOrderId || "";
+            }
+            await loadOrders();
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    }
+
+    async function verifyRazorpay(e) {
+        e.preventDefault();
+        try {
+            const payment = await apiFetch("/api/v1/payments/razorpay/verify", {
+                method: "POST",
+                body: JSON.stringify({
+                    razorpayOrderId: document.getElementById("rzpOrderId").value.trim(),
+                    razorpayPaymentId: document.getElementById("rzpPaymentId").value.trim(),
+                    razorpaySignature: document.getElementById("rzpSignature").value.trim()
+                })
+            });
+            showToast("Razorpay payment verified: " + payment.status);
+            await loadOrders();
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    }
+
+    async function loadOrders() {
+        const status = document.getElementById("statusFilter").value;
+        const query = status ? `?status=${encodeURIComponent(status)}` : "";
+        const page = await apiFetch("/api/v1/orders" + query);
+        const tbody = document.getElementById("ordersBody");
+        tbody.innerHTML = "";
+
+        if (!page.content || page.content.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted)">No orders yet. Create one above.</td></tr>`;
+            return;
+        }
+
+        for (const o of page.content) {
+            const canCheckout = o.status === "CREATED" || o.status === "PENDING";
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>
+                    <strong>${escapeHtml(o.merchantRef)}</strong><br/>
+                    <span class="mono" style="color: var(--muted)">${o.id}</span>
+                </td>
+                <td>${escapeHtml(o.customerEmail)}</td>
+                <td>${o.amountMinor} ${escapeHtml(o.currency)}</td>
+                <td><span class="badge badge-${o.status}">${o.status}</span></td>
+                <td>
+                    ${canCheckout ? `<button class="btn btn-primary btn-sm" onclick="initiateCheckout('${o.id}')">Checkout</button>` : ""}
+                    <button class="btn btn-sm" onclick="inspectOrder('${o.id}')">Details</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+    }
+
+    async function inspectOrder(orderId) {
+        try {
+            const order = await apiFetch("/api/v1/orders/" + orderId);
+            const summary = order.payments.length
+                ? order.payments.map(p => `${p.provider} (${p.status}) -> ${p.providerOrderId || "-"}`).join("; ")
+                : "No payments initiated yet";
+            showToast(`Order ${order.merchantRef}: ${summary}`);
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    }
+
+    async function loadWebhooks() {
+        const page = await apiFetch("/api/v1/webhooks/events");
+        const tbody = document.getElementById("webhooksBody");
+        tbody.innerHTML = "";
+
+        if (!page.content || page.content.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted)">No webhook events received yet.</td></tr>`;
+            return;
+        }
+
+        for (const ev of page.content) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>
+                    <strong>${ev.provider}</strong><br/>
+                    <span class="mono">${escapeHtml(ev.eventId)}</span>
+                </td>
+                <td class="mono">${escapeHtml(ev.eventType)}</td>
+                <td>${ev.signatureValid ? "VALID" : "INVALID"}</td>
+                <td><span class="badge badge-${ev.processingStatus}">${ev.processingStatus}</span></td>
+                <td>
+                    <details>
+                        <summary style="cursor:pointer;color:var(--info)">View JSON</summary>
+                        <pre>${escapeHtml(ev.payload)}</pre>
+                    </details>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;");
+    }
+
+    async function refreshAll() {
+        await Promise.all([loadOrders(), loadWebhooks()]);
+    }
+
+    resetMerchantRef();
+    refreshAll();
+</script>
+</body>
+</html>
