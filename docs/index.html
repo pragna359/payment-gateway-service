@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Gateway Service — Interactive Live Demo</title>
+    <style>
+        :root {
+            --bg: #0b1020;
+            --surface: #121933;
+            --surface-2: #192244;
+            --border: #263159;
+            --text: #e8ecf8;
+            --muted: #9aa5c9;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #38bdf8;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1.25rem 2rem;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+        header h1 { margin: 0; font-size: 1.3rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+        header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.875rem; }
+        .pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            background: rgba(99, 102, 241, 0.2);
+            color: #c7d2fe;
+            border: 1px solid rgba(99, 102, 241, 0.45);
+        }
+        .header-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.52rem 0.95rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .btn:hover { border-color: var(--primary); }
+        .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-success { background: rgba(16, 185, 129, 0.16); border-color: var(--success); color: #a7f3d0; }
+        .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: var(--danger); color: #fecaca; }
+        .btn-warn { background: rgba(245, 158, 11, 0.16); border-color: var(--warning); color: #fde68a; }
+        .btn-sm { padding: 0.32rem 0.62rem; font-size: 0.76rem; }
+
+        main {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            display: grid;
+            gap: 1.25rem;
+        }
+        .notice {
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            font-size: 0.84rem;
+            color: #bae6fd;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 0.9rem;
+        }
+        .stat {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.9rem 1.1rem;
+        }
+        .stat .label { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        .stat .value { font-size: 1.45rem; font-weight: 700; margin-top: 0.2rem; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.25rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+        .card h2 {
+            margin: 0 0 0.9rem;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        label {
+            display: block;
+            font-size: 0.79rem;
+            color: var(--muted);
+            margin-bottom: 0.25rem;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.52rem 0.72rem;
+            margin-bottom: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.88rem;
+        }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.35rem; }
+        .badge {
+            display: inline-block;
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+        .badge-CREATED { background: rgba(56, 189, 248, 0.16); color: var(--info); }
+        .badge-PENDING { background: rgba(245, 158, 11, 0.16); color: var(--warning); }
+        .badge-PAID, .badge-PROCESSED { background: rgba(16, 185, 129, 0.16); color: var(--success); }
+        .badge-FAILED { background: rgba(239, 68, 68, 0.16); color: var(--danger); }
+        .badge-IGNORED, .badge-DUPLICATE { background: rgba(154, 165, 201, 0.18); color: #cbd5e1; }
+        .method {
+            display: inline-block;
+            min-width: 52px;
+            text-align: center;
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        .method-POST { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+        .method-GET { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+        th, td {
+            text-align: left;
+            padding: 0.6rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.77rem; }
+        .toast {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            max-width: 440px;
+            padding: 0.8rem 1.05rem;
+            border-radius: 10px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            font-size: 0.84rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            display: none;
+            z-index: 99;
+        }
+        .toast.show { display: block; }
+        .toast.error { border-color: var(--danger); color: #fecaca; }
+        .toast.ok { border-color: var(--success); color: #a7f3d0; }
+        .toast.warn { border-color: var(--warning); color: #fde68a; }
+        pre {
+            margin: 0.35rem 0 0;
+            padding: 0.6rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 0.74rem;
+            max-width: 520px;
+        }
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+            padding: 1rem 0 2rem;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>
+            Payment Gateway Service
+            <span class="pill">Interactive Sandbox Demo</span>
+        </h1>
+        <p>Spring Boot 3 &bull; PostgreSQL &bull; Stripe Checkout (International) &bull; Razorpay Orders (Domestic INR)</p>
+    </div>
+    <div class="header-links">
+        <a class="btn btn-primary" href="https://github.com/pragna359/payment-gateway-service" target="_blank" rel="noopener">View Source on GitHub</a>
+        <button class="btn" onclick="resetDemo()">Reset Demo Data</button>
+    </div>
+</header>
+
+<main>
+    <div class="notice">
+        <strong>About this live demo:</strong> This interactive console runs the exact <code>CREATED &rarr; PENDING &rarr; PAID / FAILED</code> lifecycle,
+        real browser-side <strong>HMAC-SHA256</strong> webhook signature verification (via Web Crypto API), and <code>(provider, event_id)</code>
+        idempotency logic in-memory so you can test every flow instantly without external API keys. The full Spring Boot + PostgreSQL backend is in the linked GitHub repository.
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="label">Total Orders</div><div class="value" id="statOrders">0</div></div>
+        <div class="stat"><div class="label">Paid Orders</div><div class="value" id="statPaid" style="color:var(--success)">0</div></div>
+        <div class="stat"><div class="label">Pending Checkout</div><div class="value" id="statPending" style="color:var(--warning)">0</div></div>
+        <div class="stat"><div class="label">Webhook Events</div><div class="value" id="statWebhooks">0</div></div>
+        <div class="stat"><div class="label">Duplicates Blocked</div><div class="value" id="statDupes" style="color:var(--info)">0</div></div>
+    </div>
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>1. Create Order <span class="mono" style="color:var(--muted)">POST /api/v1/orders</span></h2>
+            <form onsubmit="createOrder(event)">
+                <label for="merchantRef">Merchant Reference</label>
+                <input id="merchantRef" required />
+
+                <label for="customerEmail">Customer Email</label>
+                <input id="customerEmail" type="email" value="buyer@example.com" required />
+
+                <div class="row">
+                    <div>
+                        <label for="amountMinor">Amount (minor units: cents / paise)</label>
+                        <input id="amountMinor" type="number" min="1" value="4999" required />
+                    </div>
+                    <div>
+                        <label for="currency">Currency (Auto-Routing)</label>
+                        <select id="currency">
+                            <option value="USD">USD &rarr; Stripe Checkout</option>
+                            <option value="EUR">EUR &rarr; Stripe Checkout</option>
+                            <option value="INR">INR &rarr; Razorpay Orders</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label for="description">Description</label>
+                <input id="description" value="Pro Plan Subscription" />
+
+                <button class="btn btn-primary" type="submit">Create Order (Status: CREATED)</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>2. Simulate Webhook Delivery <span class="mono" style="color:var(--muted)">HMAC-SHA256</span></h2>
+            <p style="margin:0 0 0.7rem;color:var(--muted);font-size:0.82rem;">
+                Select a <strong>PENDING</strong> payment below, or click any button on an order row to test valid webhooks, spoofed signatures (<code>401</code>), and duplicate replays.
+            </p>
+            <label for="whPaymentSelect">Target Payment</label>
+            <select id="whPaymentSelect"></select>
+
+            <label for="whEventId">Provider Event ID (Idempotency Key)</label>
+            <input id="whEventId" placeholder="evt_..." />
+
+            <div class="btn-row">
+                <button class="btn btn-success" type="button" onclick="sendSimulatedWebhook('PAID', true)">Send Valid PAID Webhook (200)</button>
+                <button class="btn btn-danger" type="button" onclick="sendSimulatedWebhook('FAILED', true)">Send Valid FAILED Webhook (200)</button>
+                <button class="btn btn-warn" type="button" onclick="sendSimulatedWebhook('PAID', false)">Send Spoofed Signature (401)</button>
+            </div>
+            <p style="margin:0.75rem 0 0;color:var(--muted);font-size:0.78rem;">
+                Tip: Click <strong>Send Valid PAID Webhook</strong> twice with the same Event ID to see <code>UNIQUE(provider, event_id)</code> block the duplicate delivery.
+            </p>
+        </section>
+    </div>
+
+    <section class="card">
+        <h2>
+            <span>3. Orders &amp; Payment Lifecycle</span>
+            <select id="statusFilter" onchange="renderOrders()" style="width:auto;margin:0;">
+                <option value="">All Statuses</option>
+                <option value="CREATED">CREATED</option>
+                <option value="PENDING">PENDING</option>
+                <option value="PAID">PAID</option>
+                <option value="FAILED">FAILED</option>
+            </select>
+        </h2>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Merchant Ref / Order ID</th>
+                    <th>Customer</th>
+                    <th>Amount / Provider</th>
+                    <th>Status</th>
+                    <th>Lifecycle Actions</th>
+                </tr>
+                </thead>
+                <tbody id="ordersBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>4. Webhook Audit Log <span class="mono" style="color:var(--muted)">GET /api/v1/webhooks/events</span></h2>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Provider / Event ID</th>
+                    <th>Event Type</th>
+                    <th>Signature</th>
+                    <th>Processing Status</th>
+                    <th>Stored Payload</th>
+                </tr>
+                </thead>
+                <tbody id="webhooksBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>5. Backend Architecture &mdash; 9 REST Endpoints &amp; PostgreSQL Tables</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Method</th>
+                <th>Endpoint</th>
+                <th>Purpose</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr><td><span class="method method-POST">POST</span></td><td class="mono">/api/v1/orders</td><td>Create order in <code>CREATED</code> state</td></tr>
+            <tr><td><span class="method method-GET">GET</span></td><td class="mono">/api/v1/orders/{orderId}</td><td>Fetch order with linked payment records</td></tr>
+            <tr><td><span class="method method-GET">GET</span></td><td class="mono">/api/v1/orders</td><td>Paginated list with optional <code>?status=</code> filter</td></tr>
+            <tr><td><span class="method method-POST">POST</span></td><td class="mono">/api/v1/payments/checkout</td><td>Create Stripe Checkout Session or Razorpay Order (<code>PENDING</code>)</td></tr>
+            <tr><td><span class="method method-GET">GET</span></td><td class="mono">/api/v1/payments/{paymentId}</td><td>Fetch payment details and status</td></tr>
+            <tr><td><span class="method method-POST">POST</span></td><td class="mono">/api/v1/payments/razorpay/verify</td><td>Verify Razorpay checkout callback HMAC-SHA256 signature</td></tr>
+            <tr><td><span class="method method-POST">POST</span></td><td class="mono">/api/v1/webhooks/stripe</td><td>Verify <code>Stripe-Signature</code> + idempotent event processing</td></tr>
+            <tr><td><span class="method method-POST">POST</span></td><td class="mono">/api/v1/webhooks/razorpay</td><td>Verify <code>X-Razorpay-Signature</code> + idempotent event processing</td></tr>
+            <tr><td><span class="method method-GET">GET</span></td><td class="mono">/api/v1/webhooks/events</td><td>Audit log of stored raw webhook payloads</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<footer>
+    Built by Pragna &bull; <a href="https://github.com/pragna359/payment-gateway-service" target="_blank" rel="noopener" style="color:var(--info);">github.com/pragna359/payment-gateway-service</a>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    const STRIPE_SECRET = "whsec_demo_stripe_secret";
+    const RAZORPAY_SECRET = "rzp_whsec_demo_secret";
+
+    let state = {
+        orders: [],
+        payments: [],
+        webhookEvents: [],
+        duplicatesBlocked: 0
+    };
+
+    function uuid() {
+        if (crypto.randomUUID) return crypto.randomUUID();
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+            const r = Math.random() * 16 | 0;
+            return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+        });
+    }
+
+    async function hmacSha256Hex(message, secret) {
+        const enc = new TextEncoder();
+        const key = await crypto.subtle.importKey(
+            "raw",
+            enc.encode(secret),
+            { name: "HMAC", hash: "SHA-256" },
+            false,
+            ["sign"]
+        );
+        const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+        return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function showToast(msg, type = "ok") {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className = "toast show " + type;
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.remove("show"), 4800);
+    }
+
+    function resetMerchantRef() {
+        document.getElementById("merchantRef").value = "ORD-" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function resetDemo() {
+        const order1 = {
+            id: uuid(),
+            merchantRef: "ORD-INTL-1001",
+            customerEmail: "alex@globalcorp.com",
+            amountMinor: 4999,
+            currency: "USD",
+            description: "Annual Pro License",
+            status: "PAID",
+            createdAt: new Date(Date.now() - 3600000).toISOString()
+        };
+        const pay1 = {
+            id: uuid(),
+            orderId: order1.id,
+            provider: "STRIPE",
+            providerOrderId: "cs_test_a1b2c3d4",
+            providerPaymentId: "pi_test_998877",
+            status: "PAID"
+        };
+        const order2 = {
+            id: uuid(),
+            merchantRef: "ORD-DOM-2002",
+            customerEmail: "arjun@example.in",
+            amountMinor: 149900,
+            currency: "INR",
+            description: "Course Bundle (Domestic)",
+            status: "PENDING",
+            createdAt: new Date(Date.now() - 1200000).toISOString()
+        };
+        const pay2 = {
+            id: uuid(),
+            orderId: order2.id,
+            provider: "RAZORPAY",
+            providerOrderId: "order_rzp_demo2002",
+            providerPaymentId: null,
+            status: "PENDING"
+        };
+        state = {
+            orders: [order2, order1],
+            payments: [pay2, pay1],
+            webhookEvents: [
+                {
+                    id: uuid(),
+                    provider: "STRIPE",
+                    eventId: "evt_stripe_seed_001",
+                    eventType: "checkout.session.completed",
+                    signatureValid: true,
+                    processingStatus: "PROCESSED",
+                    payload: JSON.stringify({
+                        id: "evt_stripe_seed_001",
+                        type: "checkout.session.completed",
+                        data: { object: { id: "cs_test_a1b2c3d4", payment_intent: "pi_test_998877" } }
+                    }, null, 2),
+                    receivedAt: new Date(Date.now() - 3500000).toISOString()
+                }
+            ],
+            duplicatesBlocked: 0
+        };
+        resetMerchantRef();
+        document.getElementById("whEventId").value = "evt_demo_" + Math.floor(1000 + Math.random() * 9000);
+        renderAll();
+    }
+
+    function createOrder(e) {
+        e.preventDefault();
+        const merchantRef = document.getElementById("merchantRef").value.trim();
+        if (state.orders.some(o => o.merchantRef === merchantRef)) {
+            showToast("409 Conflict: Order already exists for " + merchantRef, "error");
+            return;
+        }
+        const order = {
+            id: uuid(),
+            merchantRef,
+            customerEmail: document.getElementById("customerEmail").value.trim(),
+            amountMinor: Number(document.getElementById("amountMinor").value),
+            currency: document.getElementById("currency").value,
+            description: document.getElementById("description").value.trim(),
+            status: "CREATED",
+            createdAt: new Date().toISOString()
+        };
+        state.orders.unshift(order);
+        resetMerchantRef();
+        renderAll();
+        showToast("201 Created: " + order.merchantRef + " (status: CREATED)", "ok");
+    }
+
+    function initiateCheckout(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order || order.status === "PAID" || order.status === "FAILED") {
+            showToast("409 Conflict: Order is already in terminal state", "error");
+            return;
+        }
+        const provider = order.currency === "INR" ? "RAZORPAY" : "STRIPE";
+        const providerOrderId = provider === "STRIPE"
+            ? "cs_test_" + Math.random().toString(36).slice(2, 10)
+            : "order_rzp_" + Math.random().toString(36).slice(2, 10);
+
+        const payment = {
+            id: uuid(),
+            orderId: order.id,
+            provider,
+            providerOrderId,
+            providerPaymentId: null,
+            status: "PENDING"
+        };
+        state.payments.unshift(payment);
+        order.status = "PENDING";
+        document.getElementById("whEventId").value = "evt_" + provider.toLowerCase() + "_" + Math.floor(1000 + Math.random() * 9000);
+        renderAll();
+        document.getElementById("whPaymentSelect").value = payment.id;
+        showToast(`201 Created: ${provider} checkout (${providerOrderId}) — order moved to PENDING`, "ok");
+    }
+
+    async function sendSimulatedWebhook(outcome, validSignature) {
+        const paymentId = document.getElementById("whPaymentSelect").value;
+        const payment = state.payments.find(p => p.id === paymentId);
+        if (!payment) {
+            showToast("Create an order and click Checkout first to get a PENDING payment.", "warn");
+            return;
+        }
+        const order = state.orders.find(o => o.id === payment.orderId);
+        const eventId = document.getElementById("whEventId").value.trim() || ("evt_" + Date.now());
+        const ts = Math.floor(Date.now() / 1000);
+
+        const isStripe = payment.provider === "STRIPE";
+        const eventType = isStripe
+            ? (outcome === "PAID" ? "checkout.session.completed" : "checkout.session.async_payment_failed")
+            : (outcome === "PAID" ? "payment.captured" : "payment.failed");
+
+        const payloadObj = isStripe
+            ? {
+                id: eventId,
+                type: eventType,
+                data: {
+                    object: {
+                        id: payment.providerOrderId,
+                        payment_intent: "pi_test_" + eventId.slice(-5),
+                        metadata: { payment_id: payment.id }
+                    }
+                }
+            }
+            : {
+                event: eventType,
+                payload: {
+                    payment: {
+                        entity: {
+                            id: "pay_rzp_" + eventId.slice(-5),
+                            order_id: payment.providerOrderId,
+                            error_description: outcome === "FAILED" ? "Insufficient funds" : undefined,
+                            notes: { payment_id: payment.id }
+                        }
+                    }
+                }
+            };
+
+        const rawPayload = JSON.stringify(payloadObj, null, 2);
+        const secret = isStripe ? STRIPE_SECRET : RAZORPAY_SECRET;
+        const signedInput = isStripe ? `${ts}.${rawPayload}` : rawPayload;
+        const computedSig = await hmacSha256Hex(signedInput, secret);
+        const providedSig = validSignature ? computedSig : "deadbeef0000tampered";
+
+        if (providedSig !== computedSig) {
+            showToast(`401 Unauthorized: Invalid ${isStripe ? "Stripe-Signature" : "X-Razorpay-Signature"} — spoofed call rejected!`, "error");
+            return;
+        }
+
+        const existing = state.webhookEvents.find(ev => ev.provider === payment.provider && ev.eventId === eventId);
+        if (existing) {
+            state.duplicatesBlocked += 1;
+            renderAll();
+            showToast(`200 OK (Idempotent): Duplicate (${payment.provider}, ${eventId}) safely ignored!`, "warn");
+            return;
+        }
+
+        let processingStatus = "PROCESSED";
+        if (payment.status === "PAID" || payment.status === "FAILED") {
+            processingStatus = "IGNORED";
+        } else {
+            payment.status = outcome;
+            payment.providerPaymentId = isStripe
+                ? "pi_test_" + eventId.slice(-5)
+                : "pay_rzp_" + eventId.slice(-5);
+            order.status = outcome;
+        }
+
+        state.webhookEvents.unshift({
+            id: uuid(),
+            provider: payment.provider,
+            eventId,
+            eventType,
+            signatureValid: true,
+            processingStatus,
+            payload: rawPayload,
+            receivedAt: new Date().toISOString()
+        });
+
+        renderAll();
+        showToast(`200 OK: HMAC verified! Event ${eventId} -> ${processingStatus} (Order: ${order.status})`, "ok");
+    }
+
+    function renderStats() {
+        document.getElementById("statOrders").textContent = state.orders.length;
+        document.getElementById("statPaid").textContent = state.orders.filter(o => o.status === "PAID").length;
+        document.getElementById("statPending").textContent = state.orders.filter(o => o.status === "PENDING").length;
+        document.getElementById("statWebhooks").textContent = state.webhookEvents.length;
+        document.getElementById("statDupes").textContent = state.duplicatesBlocked;
+    }
+
+    function renderPaymentSelect() {
+        const sel = document.getElementById("whPaymentSelect");
+        const prev = sel.value;
+        sel.innerHTML = "";
+        for (const p of state.payments) {
+            const o = state.orders.find(x => x.id === p.orderId);
+            const opt = document.createElement("option");
+            opt.value = p.id;
+            opt.textContent = `${p.provider} · ${o ? o.merchantRef : p.orderId} · ${p.providerOrderId} (${p.status})`;
+            sel.appendChild(opt);
+        }
+        if (prev && state.payments.some(p => p.id === prev)) sel.value = prev;
+    }
+
+    function renderOrders() {
+        const filter = document.getElementById("statusFilter").value;
+        const list = filter ? state.orders.filter(o => o.status === filter) : state.orders;
+        const tbody = document.getElementById("ordersBody");
+        tbody.innerHTML = "";
+
+        for (const o of list) {
+            const pay = state.payments.find(p => p.orderId === o.id);
+            const providerLabel = pay ? pay.provider : (o.currency === "INR" ? "RAZORPAY (auto)" : "STRIPE (auto)");
+            const canCheckout = o.status === "CREATED";
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>
+                    <strong>${esc(o.merchantRef)}</strong><br/>
+                    <span class="mono" style="color:var(--muted)">${o.id}</span>
+                </td>
+                <td>${esc(o.customerEmail)}</td>
+                <td>
+                    ${(o.amountMinor / 100).toFixed(2)} <strong>${esc(o.currency)}</strong><br/>
+                    <span class="mono" style="color:var(--muted)">${providerLabel}</span>
+                </td>
+                <td><span class="badge badge-${o.status}">${o.status}</span></td>
+                <td>
+                    ${canCheckout ? `<button class="btn btn-primary btn-sm" onclick="initiateCheckout('${o.id}')">Start Checkout</button>` : ""}
+                    ${pay ? `<span class="mono" style="color:var(--muted)">${esc(pay.providerOrderId)}</span>` : ""}
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+    }
+
+    function renderWebhooks() {
+        const tbody = document.getElementById("webhooksBody");
+        tbody.innerHTML = "";
+        for (const ev of state.webhookEvents) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><strong>${ev.provider}</strong><br/><span class="mono">${esc(ev.eventId)}</span></td>
+                <td class="mono">${esc(ev.eventType)}</td>
+                <td><span class="badge badge-PROCESSED">VALID HMAC</span></td>
+                <td><span class="badge badge-${ev.processingStatus}">${ev.processingStatus}</span></td>
+                <td>
+                    <details>
+                        <summary style="cursor:pointer;color:var(--info)">View JSON</summary>
+                        <pre>${esc(ev.payload)}</pre>
+                    </details>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+    }
+
+    function esc(s) {
+        return String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+
+    function renderAll() {
+        renderStats();
+        renderPaymentSelect();
+        renderOrders();
+        renderWebhooks();
+    }
+
+    resetDemo();
+</script>
+</body>
+</html>
